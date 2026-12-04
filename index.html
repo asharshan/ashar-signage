@@ -35,7 +35,6 @@
 </head>
 <body>
 
-<!-- LOGIN -->
 <div id="loginScreen" class="login-wrap">
   <div class="login-box">
     <h1>ASHAR <span style="color:#2563eb">SIGNAGE</span></h1>
@@ -48,7 +47,6 @@
   </div>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboard" style="display:none">
   <div class="topbar">
     <div class="logo">ASHAR <span>SIGNAGE</span></div>
@@ -63,7 +61,7 @@
     <div id="tvTab">
       <div style="display:flex;gap:14px;margin-bottom:16px">
         <div class="card" style="flex:1">TOTAL TV<br><b id="totalTv" style="font-size:26px">0</b></div>
-        <div class="card" style="flex:1">GROUPS<br><b id="totalGroups" style="font-size:26px">0</b></div>
+        <div class="card" style="flex:1">GROUPS<br><b id="totalGroups" style="font-size:26px">5</b></div>
         <div class="card" style="flex:1">ONLINE<br><b id="onlineTv" style="font-size:26px;color:#22c55e">0</b></div>
         <div class="card" style="flex:1">OFFLINE<br><b id="offlineTv" style="font-size:26px;color:#ef4444">0</b></div>
       </div>
@@ -72,7 +70,6 @@
         <button style="background:#22d3ee" onclick="openAddGroup()">+ New Group</button>
       </div>
       <div class="grid" id="groups"></div>
-      <p id="emptyMsg" style="color:#94a3b8;text-align:center;margin-top:30px">No TV Added Yet. Click + New TV to Add Your First TV.</p>
     </div>
     <div id="userTab" style="display:none">
       <div class="card">
@@ -88,7 +85,6 @@
   </div>
 </div>
 
-<!-- MODALS -->
 <div class="modal" id="tvModal">
   <div class="modal-box">
     <h2>New TV</h2>
@@ -113,12 +109,28 @@ let users = JSON.parse(localStorage.getItem('ashar_users') || 'null') || [
   { name: 'Ashar', phone: '', pass: 'Ashar123', role: 'Admin' },
 ];
 let currentUser = null;
-// START FROM 0 - NO FAKE TVS
-let groups = JSON.parse(localStorage.getItem('ashar_groups') || 'null') || [];
+// GROUPS WAPAS - TVS EMPTY = 0 TV
+let groups = JSON.parse(localStorage.getItem('ashar_groups') || 'null') || [
+  { id: 1, name: 'OPD', desc: 'OPD TVs', tvs: [] },
+  { id: 2, name: 'Reception', desc: 'Reception TVs', tvs: [] },
+  { id: 3, name: 'Emergency', desc: 'Emergency TVs', tvs: [] },
+  { id: 4, name: 'Radiology', desc: 'Radiology TVs', tvs: [] },
+  { id: 5, name: 'New Location', desc: 'New Location', tvs: [] },
+];
+// Agar purana data blank tha to groups ko force wapas lao
+if(!groups || groups.length === 0){
+  groups = [
+    { id: 1, name: 'OPD', desc: 'OPD TVs', tvs: [] },
+    { id: 2, name: 'Reception', desc: 'Reception TVs', tvs: [] },
+    { id: 3, name: 'Emergency', desc: 'Emergency TVs', tvs: [] },
+    { id: 4, name: 'Radiology', desc: 'Radiology TVs', tvs: [] },
+    { id: 5, name: 'New Location', desc: 'New Location', tvs: [] },
+  ];
+  localStorage.setItem('ashar_groups', JSON.stringify(groups));
+}
 
 function saveUsers() { localStorage.setItem('ashar_users', JSON.stringify(users)); }
 function saveGroups() { localStorage.setItem('ashar_groups', JSON.stringify(groups)); render(); }
-
 function doLogin() {
   let u = document.getElementById('loginUser').value.trim();
   let p = document.getElementById('loginPass').value.trim();
@@ -168,7 +180,7 @@ let renameId = null;
 function isOnline(tvName){
   let last = localStorage.getItem('ashar_tv_lastseen_' + tvName);
   if(!last) return false;
-  return (Date.now() - parseInt(last)) < 30000; // 30 sec me signal aaya to ONLINE
+  return (Date.now() - parseInt(last)) < 30000;
 }
 function render() {
   let total = 0; let online = 0;
@@ -177,25 +189,19 @@ function render() {
   document.getElementById('totalGroups').innerText = groups.length;
   document.getElementById('onlineTv').innerText = online;
   document.getElementById('offlineTv').innerText = total - online;
-  document.getElementById('emptyMsg').style.display = total === 0 ? 'block' : 'none';
   document.getElementById('groups').innerHTML = groups.map(g => `<div class="group"><span class="badge">${g.tvs.length} TV • ${g.name}</span><h2 style="margin-top:10px">${g.name}</h2><p style="font-size:13px;color:#64748b">${g.desc}</p><input placeholder="" onchange="setGroupContent(${g.id},this.value)"><div style="display:flex;gap:6px"><button class="btn-small" onclick="openRename(${g.id})">✏️ Rename</button><button class="btn-small" onclick="openAddTv(${g.id})">+ Add TV</button><button class="btn-small" onclick="playGroup(${g.id})">▶️ View</button></div><div>${g.tvs.map((t, i) => `<div class="tv"><span>${isOnline(t.name) ? '🟢' : '🔴'} ${t.name} • ${isOnline(t.name) ? 'ONLINE' : 'OFFLINE'}</span><span><button class="btn-small" onclick="playTv('${t.name}')">▶️</button> <button class="btn-small btn-red" onclick="delTv(${g.id},${i})">X</button></span></div>`).join('') || '<p style="font-size:12px;color:#94a3b8;margin-top:8px">No TV in this group.</p>'}</div></div>`).join('');
-  document.getElementById('tvGroup').innerHTML = groups.length ? groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('') : `<option value="">Create Group First</option>`;
+  document.getElementById('tvGroup').innerHTML = groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
 }
 function setGroupContent(id, val) { let g = groups.find(x => x.id == id); g.tvs.forEach(t => t.content = val); saveGroups(); alert('Set on ' + g.tvs.length + ' TVs in ' + g.name + '!'); }
-function openAddTv(gid) { 
-  if(!groups.length) return alert('Please create a Group first, then add TV');
-  document.getElementById('tvModal').style.display = 'flex'; if (gid) document.getElementById('tvGroup').value = gid; 
-}
+function openAddTv(gid) { document.getElementById('tvModal').style.display = 'flex'; if (gid) document.getElementById('tvGroup').value = gid; }
 function openAddGroup() { let n = prompt('New Group Name?'); if (n) { groups.push({ id: Date.now(), name: n, desc: 'New Group', tvs: [] }); saveGroups(); } }
 function openRename(id) { renameId = id; document.getElementById('renameModal').style.display = 'flex'; document.getElementById('newGroupName').value = groups.find(g => g.id == id).name; }
 function saveRename() { groups.find(x => x.id == renameId).name = document.getElementById('newGroupName').value; saveGroups(); closeModals(); }
-function saveTv() { let name = document.getElementById('tvName').value.trim(); let gid = +document.getElementById('tvGroup').value; let content = document.getElementById('tvContent').value.trim(); if (!name) return alert('Please enter TV Name'); if(!gid) return alert('Please create a Group first'); groups.find(g => g.id == gid).tvs.push({ name, content }); document.getElementById('tvName').value = ''; saveGroups(); closeModals(); alert(name + ' Added! It will show OFFLINE until you open it on TV.'); }
+function saveTv() { let name = document.getElementById('tvName').value.trim(); let gid = +document.getElementById('tvGroup').value; let content = document.getElementById('tvContent').value.trim(); if (!name) return alert('Please enter TV Name'); groups.find(g => g.id == gid).tvs.push({ name, content }); document.getElementById('tvName').value = ''; saveGroups(); closeModals(); alert(name + ' Added! It will show OFFLINE until you open it on TV.'); }
 function delTv(gid, i) { if (confirm('Delete this TV?')) { groups.find(g => g.id == gid).tvs.splice(i, 1); saveGroups(); } }
 function playTv(n) { window.open('?tv=' + encodeURIComponent(n), '_blank'); }
 function playGroup(id) { let g = groups.find(x => x.id == id); if (!g.tvs.length) return alert('Please add TV first'); playTv(g.tvs[0].name); }
 function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
-
-// TV SCREEN - HEARTBEAT
 let p = new URLSearchParams(location.search);
 if (p.get('tv')) {
   let tvName = p.get('tv');
@@ -209,7 +215,7 @@ if (savedLogin) {
   if (u) { currentUser = u; document.getElementById('loginScreen').style.display = 'none'; document.getElementById('dashboard').style.display = 'block'; document.getElementById('whoIs').innerText = u.name; document.getElementById('roleTag').innerText = u.role; }
 }
 render(); renderUsers();
-setInterval(render, 5000); // Har 5 sec me status refresh
+setInterval(render, 5000);
 </script>
 </body>
 </html>
