@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ashar Signage - Max-Smart | Best Final</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  body{background:#0f172a;color:white}
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#020617,#1e3a8a)}
+  .login-box{background:white;color:#0f172a;width:100%;max-width:400px;padding:26px;border-radius:20px;text-align:center}
+  input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin:7px 0;outline:none}
+  button{padding:12px;border:none;border-radius:10px;font-weight:700;cursor:pointer;width:100%}
+  .btn-blue{background:#2563eb;color:white}
+  .btn-dark{background:#0f172a;color:white}
+  .btn-green{background:#16a34a;color:white}
+  .topbar{background:#020617;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-size:22px;font-weight:900}
+  .logo span{color:#22d3ee}
+  .wrap{padding:20px;max-width:1200px;margin:auto}
+  .card{background:#1e293b;padding:16px;border-radius:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .group{background:white;color:#0f172a;border-radius:18px;padding:18px}
+  .badge{background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+  .btn-small{padding:6px 10px;font-size:12px;background:#f1f5f9;width:auto}
+  .btn-red{background:#fee2e2;color:#dc2626}
+  .tv{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:10px;border-radius:10px;font-size:13px;margin-top:8px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:99}
+  .modal-box{background:white;color:black;width:100%;max-width:430px;padding:20px;border-radius:18px;max-height:90vh;overflow:auto}
+  .tab{display:flex;gap:8px;margin-bottom:16px}
+  .tab button{background:#1e293b;color:white}
+  .tab button.active{background:#22d3ee;color:black}
+  .user-row{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:10px;border-radius:10px;margin-top:8px;color:black;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<!-- Yahan Gmail NAHI hai. Sirf Naam + Password hai -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-box">
+    <h1>ASHAR <span style="color:#2563eb">SIGNAGE</span></h1>
+    <p style="color:#64748b;font-size:13px;margin:8px 0 14px">Max-Smart • TV Control Panel</p>
+
+    <div style="text-align:left;font-size:12px;font-weight:700">USER NAME</div>
+    <input id="loginUser" placeholder="Ashar ya User ka naam">
+
+    <div style="text-align:left;font-size:12px;font-weight:700">PASSWORD</div>
+    <input id="loginPass" type="password" placeholder="Password daalo">
+
+    <button class="btn-blue" onclick="doLogin()">Login Karo →</button>
+
+    <!-- FORGET PASSWORD - PHONE + OTP -->
+    <button style="background:none;color:#2563eb;font-size:13px;margin-top:6px" onclick="showForgot()">Forget Password? OTP se Reset Karo</button>
+
+    <div id="forgotBox" style="display:none;background:#f1f5f9;padding:14px;border-radius:12px;margin-top:10px;text-align:left">
+      <b style="font-size:13px">Recovery - Phone Number se</b>
+      <input id="recPhone" placeholder="Apna Phone Number - jaise 98XXX XXXXX">
+      <button class="btn-green" onclick="sendOtp()">OTP Bhejo</button>
+      <input id="otpInput" placeholder="OTP daalo" style="display:none">
+      <input id="newPassInput" type="password" placeholder="Naya Password rakho" style="display:none">
+      <button class="btn-blue" id="verifyBtn" style="display:none" onclick="verifyOtp()">Verify Karke Password Badlo</button>
+      <p style="font-size:11px;color:#64748b;margin-top:6px">Note: Abhi Demo OTP screen pe dikhega. Asli SMS ke liye Twilio lagana padega.</p>
+    </div>
+
+    <p style="font-size:11px;color:#94a3b8;margin-top:10px">Admin: Ashar • User apna password khud nahi badal sakta. Sirf Admin badlega.</p>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="dashboard" style="display:none">
+  <div class="topbar">
+    <div class="logo">ASHAR <span>SIGNAGE</span></div>
+    <div style="font-size:13px">👤 <span id="whoIs">Ashar</span> • <span id="roleTag" style="color:#22d3ee">Admin</span> • <span onclick="doLogout()" style="cursor:pointer;text-decoration:underline">Logout</span></div>
+  </div>
+
+  <div class="wrap">
+    <h1>Max-Smart • TV Control</h1>
+
+    <div class="tab">
+      <button id="tabTv" class="active" onclick="showTab('tv')">📺 TV & Groups</button>
+      <button id="tabUser" onclick="showTab('user')">👥 Users - Sirf Admin</button>
+    </div>
+
+    <!-- TV TAB -->
+    <div id="tvTab">
+      <div style="display:flex;gap:14px;margin-bottom:16px">
+        <div class="card" style="flex:1">TOTAL TV<br><b id="totalTv" style="font-size:26px">0</b></div>
+        <div class="card" style="flex:1">GROUPS<br><b style="font-size:26px">5</b></div>
+        <div class="card" style="flex:1">ONLINE<br><b id="onlineTv" style="font-size:26px;color:#22c55e">0</b></div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:16px">
+        <button class="btn-dark" onclick="openAddTv()">+ Naya TV Add Karo</button>
+        <button style="background:#22d3ee" onclick="openAddGroup()">+ Naya Group</button>
+      </div>
+
+      <div class="grid" id="groups"></div>
+    </div>
+
+    <!-- USER TAB - SIRF ADMIN KE LIYE -->
+    <div id="userTab" style="display:none">
+      <div class="card">
+        <b>👥 User Management - Sirf Ashar (Admin) Kar Sakta Hai</b>
+        <p style="color:#94a3b8;font-size:13px;margin-top:6px">User khud password change nahi kar sakta. Tu hi uska password set / change karega.</p>
+        <input id="newUserName" placeholder="Naye User ka Naam - jaise Ramesh">
+        <input id="newUserPhone" placeholder="User ka Phone Number">
+        <input id="newUserPass" placeholder="User ke liye Password - Tu hi rakhega">
+        <button class="btn-green" onclick="addUser()">+ User Banao</button>
+        <div id="userList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="tvModal">
+  <div class="modal-box">
+    <h2>Naya TV</h2>
+    <input id="tvName" placeholder="MAX-OPD-01">
+    <select id="tvGroup"></select>
+    <input id="tvContent" placeholder="Video link">
+    <button class="btn-blue" onclick="saveTv()">Save TV</button>
+    <button style="background:#f1f5f9;margin-top:8px" onclick="closeModals()">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="renameModal">
+  <div class="modal-box">
+    <h2>Group Rename</h2>
+    <input id="newGroupName">
+    <button class="btn-blue" onclick="saveRename()">Rename Kar Do</button>
+    <button style="background:#f1f5f9;margin-top:8px" onclick="closeModals()">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ================= DATA =================
+// Admin = Ashar. Pehla password Ashar123 hai, login ke baad badal lena.
+let users = JSON.parse(localStorage.getItem('ashar_users') || 'null') || [
+  { name: 'Ashar', phone: '', pass: 'Ashar123', role: 'Admin' },
+];
+
+let currentUser = null;
+let generatedOtp = '';
+
+// 5 Groups - OPD, Reception, Emergency, Radiology, New Location
+let groups = JSON.parse(localStorage.getItem('ashar_groups') || 'null') || [
+  { id: 1, name: 'OPD', desc: 'OPD ke saare TV', tvs: [{ name: 'MAX-OPD-01', content: '' }, { name: 'MAX-OPD-02', content: '' }] },
+  { id: 2, name: 'Reception', desc: 'Reception wale TV', tvs: [{ name: 'MAX-REC-01', content: '' }] },
+  { id: 3, name: 'Emergency', desc: 'Emergency wale TV', tvs: [{ name: 'MAX-EMG-01', content: '' }] },
+  { id: 4, name: 'Radiology', desc: 'Radiology wale TV', tvs: [{ name: 'MAX-RAD-01', content: '' }] },
+  { id: 5, name: 'New Location', desc: 'Nayi location - rename kar sakte ho', tvs: [] },
+];
+
+function saveUsers() { localStorage.setItem('ashar_users', JSON.stringify(users)); }
+function saveGroups() { localStorage.setItem('ashar_groups', JSON.stringify(groups)); render(); }
+
+// ================= LOGIN =================
+function doLogin() {
+  let u = document.getElementById('loginUser').value.trim();
+  let p = document.getElementById('loginPass').value.trim();
+  if (!u || !p) return alert('Naam aur Password dono daalo');
+  let found = users.find(x => x.name.toLowerCase() === u.toLowerCase() && x.pass === p);
+  if (!found) return alert('Galat Naam ya Password hai bhai');
+  currentUser = found;
+  localStorage.setItem('ashar_logged', found.name);
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('whoIs').innerText = found.name;
+  document.getElementById('roleTag').innerText = found.role;
+  if (found.role !== 'Admin') { document.getElementById('tabUser').style.display = 'none'; }
+  renderUsers();
+}
+
+function doLogout() { localStorage.removeItem('ashar_logged'); location.reload(); }
+
+// ================= FORGET PASSWORD - PHONE + OTP =================
+function showForgot() { document.getElementById('forgotBox').style.display = 'block'; }
+
+function sendOtp() {
+  let phone = document.getElementById('recPhone').value.trim();
+  if (!phone) return alert('Phone Number daalo');
+  generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+  // DEMO OTP - Real SMS ke liye Twilio API yahan lagegi
+  alert('DEMO OTP: ' + generatedOtp + '\nIs OTP ko neeche daalo.');
+  document.getElementById('otpInput').style.display = 'block';
+  document.getElementById('newPassInput').style.display = 'block';
+  document.getElementById('verifyBtn').style.display = 'block';
+}
+
+function verifyOtp() {
+  let otp = document.getElementById('otpInput').value.trim();
+  let np = document.getElementById('newPassInput').value.trim();
+  if (otp !== generatedOtp) return alert('Galat OTP hai');
+  if (!np) return alert('Naya Password daalo');
+  let phone = document.getElementById('recPhone').value.trim();
+  let user = users.find(x => x.phone === phone) || users.find(x => x.name.toLowerCase() === 'ashar');
+  if (!user) return alert('Ye number kisi user se match nahi hua.');
+  user.pass = np; saveUsers();
+  alert('Password badal gaya! Ab naye password se login karo.');
+  document.getElementById('forgotBox').style.display = 'none';
+}
+
+// ================= USERS - SIRF ADMIN =================
+function addUser() {
+  if (!currentUser || currentUser.role !== 'Admin') return alert('Sirf Admin hi User bana sakta hai');
+  let n = document.getElementById('newUserName').value.trim();
+  let ph = document.getElementById('newUserPhone').value.trim();
+  let ps = document.getElementById('newUserPass').value.trim();
+  if (!n || !ps) return alert('Naam aur Password daalo');
+  users.push({ name: n, phone: ph, pass: ps, role: 'User' });
+  saveUsers(); renderUsers();
+  alert(n + ' ka User ban gaya! Password: ' + ps);
+}
+
+function changeUserPass(i) {
+  if (!currentUser || currentUser.role !== 'Admin') return alert('Sirf Admin hi password badal sakta hai');
+  let np = prompt(users[i].name + ' ka naya password kya rakhu?');
+  if (np) { users[i].pass = np; saveUsers(); renderUsers(); alert('Password badal gaya!'); }
+}
+
+function delUser(i) {
+  if (users[i].name === 'Ashar') return alert('Admin ko delete nahi kar sakte');
+  if (confirm('Delete kar du?')) { users.splice(i, 1); saveUsers(); renderUsers(); }
+}
+
+function renderUsers() {
+  document.getElementById('userList').innerHTML = users.map((u, i) => `<div class="user-row"><span><b>${u.name}</b> • ${u.role} • 📞 ${u.phone || '-'}</span><span><button class="btn-small" onclick="changeUserPass(${i})">🔑 Password Badlo</button> <button class="btn-small btn-red" onclick="delUser(${i})">Delete</button></span></div>`).join('');
+}
+
+function showTab(t) {
+  document.getElementById('tvTab').style.display = t === 'tv' ? 'block' : 'none';
+  document.getElementById('userTab').style.display = t === 'user' ? 'block' : 'none';
+  document.getElementById('tabTv').className = t === 'tv' ? 'active' : '';
+  document.getElementById('tabUser').className = t === 'user' ? 'active' : '';
+  if (t === 'user' && (!currentUser || currentUser.role !== 'Admin')) return alert('Ye page sirf Admin ke liye hai');
+}
+
+// ================= GROUPS / TV =================
+let renameId = null;
+
+function render() {
+  let total = 0; groups.forEach(g => total += g.tvs.length);
+  document.getElementById('totalTv').innerText = total;
+  document.getElementById('onlineTv').innerText = total;
+  document.getElementById('groups').innerHTML = groups.map(g => `<div class="group"><span class="badge">${g.tvs.length} TV • ${g.name}</span><h2 style="margin-top:10px">${g.name}</h2><p style="font-size:13px;color:#64748b">${g.desc}</p><input placeholder="Is group pe kya chalana hai? Video link" onchange="setGroupContent(${g.id},this.value)"><div style="display:flex;gap:6px"><button class="btn-small" onclick="openRename(${g.id})">✏️ Rename</button><button class="btn-small" onclick="openAddTv(${g.id})">+ TV Add</button><button class="btn-small" onclick="playGroup(${g.id})">▶️ Dekho</button></div><div>${g.tvs.map((t, i) => `<div class="tv"><span>🟢 ${t.name}</span><span><button class="btn-small" onclick="playTv('${t.name}')">▶️</button> <button class="btn-small btn-red" onclick="delTv(${g.id},${i})">X</button></span></div>`).join('') || '<p style="font-size:12px;color:#94a3b8;margin-top:8px">Koi TV nahi hai.</p>'}</div></div>`).join('');
+  document.getElementById('tvGroup').innerHTML = groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+}
+
+function setGroupContent(id, val) { let g = groups.find(x => x.id == id); g.tvs.forEach(t => t.content = val); saveGroups(); alert(g.name + ' ke ' + g.tvs.length + ' TV pe set ho gaya!'); }
+function openAddTv(gid) { document.getElementById('tvModal').style.display = 'flex'; if (gid) document.getElementById('tvGroup').value = gid; }
+function openAddGroup() { let n = prompt('Naye Group ka naam?'); if (n) { groups.push({ id: Date.now(), name: n, desc: 'Naya group', tvs: [] }); saveGroups(); } }
+function openRename(id) { renameId = id; document.getElementById('renameModal').style.display = 'flex'; document.getElementById('newGroupName').value = groups.find(g => g.id == id).name; }
+function saveRename() { groups.find(x => x.id == renameId).name = document.getElementById('newGroupName').value; saveGroups(); closeModals(); }
+function saveTv() { let name = document.getElementById('tvName').value.trim(); let gid = +document.getElementById('tvGroup').value; let content = document.getElementById('tvContent').value.trim(); if (!name) return alert('TV ka naam daalo'); groups.find(g => g.id == gid).tvs.push({ name, content }); document.getElementById('tvName').value = ''; saveGroups(); closeModals(); alert(name + ' add ho gaya!'); }
+function delTv(gid, i) { if (confirm('Delete kar du?')) { groups.find(g => g.id == gid).tvs.splice(i, 1); saveGroups(); } }
+function playTv(n) { window.open('?tv=' + encodeURIComponent(n), '_blank'); }
+function playGroup(id) { let g = groups.find(x => x.id == id); if (!g.tvs.length) return alert('Pehle TV add karo'); playTv(g.tvs[0].name); }
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+
+// TV MODE - TV pe login nahi chahiye, seedha MAX-SMART chalega
+let p = new URLSearchParams(location.search);
+if (p.get('tv')) {
+  document.body.innerHTML = `<div style="height:100vh;background:linear-gradient(135deg,#020617,#1e3a8a);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><div style="font-size:11vw;font-weight:900">MAX-SMART</div><div style="color:#94a3b8">Welcome to Max-Smart Hospital</div><div style="margin-top:20px;background:rgba(255,255,255,.1);padding:10px 18px;border-radius:20px">TV: ${p.get('tv')} • Powered by Ashar Signage</div></div>`;
+}
+
+let savedLogin = localStorage.getItem('ashar_logged');
+if (savedLogin) {
+  let u = users.find(x => x.name === savedLogin);
+  if (u) { currentUser = u; document.getElementById('loginScreen').style.display = 'none'; document.getElementById('dashboard').style.display = 'block'; document.getElementById('whoIs').innerText = u.name; document.getElementById('roleTag').innerText = u.role; }
+}
+render(); renderUsers();
+</script>
+</body>
+</html>
